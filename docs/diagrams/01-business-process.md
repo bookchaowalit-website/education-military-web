@@ -1,6 +1,6 @@
 # 01 — Business process (As-Is / To-Be)
 
-education-military-web คือหน้าเว็บฝั่ง browser ล้วน (military.bookchaowalit.com) แสดงบันทึกรูปแบบยุทธศาสตร์สมมติ 6 รายการ ให้ผู้เยี่ยมชมค้นหาและกรองตามยุค ไม่มี API และไม่เก็บข้อมูล
+education-military-web คือหน้าเว็บฝั่ง browser ล้วน (military.bookchaowalit.com) แสดงบันทึกรูปแบบยุทธศาสตร์สมมติ 6 รายการ ให้ผู้เยี่ยมชมค้นหาและกรองตามยุค ไม่มี API, ไม่เก็บคำค้นหรือสถานะตัวกรอง (ยกเว้นรายงานข้อผิดพลาดไป Sentry เมื่อกำหนด `NEXT_PUBLIC_SENTRY_DSN` ทั้งฝั่ง browser และ server)
 
 Last reviewed: 2026-11-28 · commit `ea82f90`
 
@@ -9,8 +9,8 @@ Last reviewed: 2026-11-28 · commit `ea82f90`
 ```mermaid
 flowchart TD
   PUSH["push or PR to main"] --> CI["GitHub Actions: shared ci-node (lint, typecheck, vitest coverage 90, build) + shared security scan"]
-  PUSH -.->|"no Git link on the Vercel project, per PRODUCT.md"| LAG["live site lags main until a manual Vercel CLI deploy"]
-  LAG --> PAGE["GET / : RecordsView, era = all, empty query"]
+  MAIN["push to main"] -.->|"PRODUCT.md, 2026-10-23: no Git link, CLI deploy only [ต้องยืนยัน]"| PROD["production build: may lag main until a manual Vercel CLI deploy"]
+  CODE["code on main (components/records-view.tsx)"] --> PAGE["GET / : RecordsView, era = all, empty query"]
   PAGE --> LIST["filterRecords over 6 records in lib/military.ts"]
   LIST --> TYPE["visitor types in search (title, theatre, tags only)"]
   LIST --> ERA["visitor picks an era chip (counts follow the search)"]
@@ -21,10 +21,12 @@ flowchart TD
   ANY -->|no| EMPTY["empty state: Show all records clears query and era, focus back to search"]
   EMPTY --> LIST
   PAGE -.->|"runtime error, only if NEXT_PUBLIC_SENTRY_DSN set"| SENTRY["Sentry, errors only, scrubEvent strips request, user, query strings"]
-  PAGE --> REDIR["GET /more-projects: 308 to bookchaowalit.com"]
+  DIRECT["separate request: GET /more-projects (old URL)"] --> REDIR["308 to bookchaowalit.com"]
 ```
 
 Sources: `app/page.tsx`, `components/records-view.tsx`, `lib/military.ts`, `lib/sentry.ts`, `next.config.ts`, `.github/workflows/ci.yml`, `PRODUCT.md`
+
+ผังแยกพฤติกรรมของโค้ดบน `main` (ล่าง) ออกจากสถานะ production: `RecordsView` เข้า `main` เมื่อ 2026-11-19 (commit `f945d4b`) ถ้า production ยังเป็น build เดิม ผู้ใช้จะเห็นการเปิดทีละรายการแทน [ต้องยืนยัน]. ปุ่ม More projects ใน footer ลิงก์ตรงไป bookchaowalit.com ไม่ผ่าน `/more-projects`.
 
 ข้อเท็จจริงจากโค้ด: `components/records-view.tsx` ไม่เรียก `pickSelected` และไม่มีการเลือกเปิดบันทึกทีละรายการ (ทุกรายการที่ผ่านตัวกรองแสดงรายละเอียดครบ) ต่างจาก README และ PRODUCT.md ที่เขียนว่าเลือกเปิดทีละรายการ. PRODUCT.md ว่าไม่มี analytics นอกจาก Vercel Analytics แต่ไม่พบ `@vercel/analytics` ใน `package.json` หรือ `app/` [ต้องยืนยัน] ว่าเปิดที่ระดับ Vercel project หรือไม่. สถานะ deploy จริงของ production [ต้องยืนยัน] (PRODUCT.md บันทึกเมื่อ 2026-10-23).
 
