@@ -51,4 +51,4 @@ Sources: `PRODUCT.md` (owner action D9 done, verified 2026-11-28 via Vercel API)
 
 ## Open questions
 
-- production ตาม `main` อยู่หรือไม่ (PRODUCT.md บันทึกว่า deploy ล่าสุด 2026-10-08)
+- ไม่มีคำถามค้างเรื่อง deploy: production = ea82f90 via Vercel Git; main HEAD c838cfb is ahead only by docs/ commits (ตรวจกับ Vercel API 2026-11-28)
