@@ -4,7 +4,7 @@ An educational study page over six self-authored, abstract campaign-pattern reco
 lesson). Filter by era, search title, theatre or tags, and open one case brief at a time. Sample content only, kept
 in the code. It is not a historical archive and not operational guidance.
 
-Live: https://military.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://military.bookchaowalit.com (Vercel Git deploy: a push to `main` starts a deploy; see `PRODUCT.md`).
 
 ## What it does not do
 

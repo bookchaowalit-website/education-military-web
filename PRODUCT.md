@@ -29,11 +29,8 @@ A portfolio visitor who wants to see a calm reference layout: filter rail, index
 ## Live URL and deploy state
 
 - Live: https://military.bookchaowalit.com (HTTP 200 on 2026-10-23).
-- The Vercel project `bookchaowalit-military-frontend` has no Git link and is deployed only by CLI. The last
-  production deployment is 2026-10-08 (CLI, Next 16.3.8): the Next 16.4.2 security patch was not deployed because
-  the Vercel free-plan daily deployment limit was hit on 2026-10-23. A push to `main` does not deploy; the live site
-  lags `main` until the coordinator deploys it and the owner connects Vercel Git to this repository (owner action
-  D9). `NEXT_PUBLIC_SENTRY_DSN` is already set on the Vercel project (Sentry project `education-military-web`, org
+- The Vercel project `bookchaowalit-military-frontend` is Git-linked to this repository (production branch `main`), so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API). Production was at commit ea82f90 (deployed via Vercel Git; main HEAD c838cfb was ahead only by `docs/` commits) on that date.
+  `NEXT_PUBLIC_SENTRY_DSN` is already set on the Vercel project (Sentry project `education-military-web`, org
   `personal-yu0`).
 
 ## Boundaries
